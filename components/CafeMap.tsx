@@ -5,7 +5,7 @@ import type * as Leaflet from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Cafe } from "@/lib/types";
 import { overallScore, isLoved } from "@/lib/config";
-import { useTheme } from "./ThemeProvider";
+import { MAP_TILES } from "@/lib/mapTiles";
 
 /**
  * The map view of the wall. Each café with coordinates gets a custom pin —
@@ -14,19 +14,11 @@ import { useTheme } from "./ThemeProvider";
  * simply don't appear (a note below the map says how many).
  *
  * Leaflet only runs in the browser (it touches `window` on import), so it's
- * loaded dynamically on mount. Tiles are CARTO's free OSM styles, swapped to
- * the dark style when the theme is dark.
+ * loaded dynamically on mount. Tiles come from OpenStreetMap (lib/mapTiles.ts)
+ * and are tinted per theme by the `.map-tiles` filter in globals.css.
  */
 
 const MANCHESTER: [number, number] = [53.4808, -2.2426];
-
-const TILES = {
-  light:
-    "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-};
-const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 const CUP_SVG =
   '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h13v5a6.5 6.5 0 0 1-13 0V6z"/><path d="M17 7c3 .4 3 4.6 0 5"/></svg>';
@@ -34,7 +26,6 @@ const CUP_SVG =
 interface LeafletContext {
   L: typeof Leaflet;
   map: Leaflet.Map;
-  tiles: Leaflet.TileLayer | null;
   markers: Leaflet.LayerGroup;
   resize: ResizeObserver;
 }
@@ -52,7 +43,6 @@ export default function CafeMap({
   const [ready, setReady] = useState(false);
   const [locating, setLocating] = useState(false);
   const [nearest, setNearest] = useState<string | null>(null);
-  const { theme } = useTheme();
 
   const locatedCount = cafes.filter(
     (c) => typeof c.lat === "number" && typeof c.lng === "number",
@@ -152,6 +142,11 @@ export default function CafeMap({
         center: MANCHESTER,
         zoom: 12,
       });
+      L.tileLayer(MAP_TILES.url, {
+        attribution: MAP_TILES.attribution,
+        maxZoom: MAP_TILES.maxZoom,
+        className: "map-tiles",
+      }).addTo(map);
       // Leaflet sizes itself from the container ONCE, at creation — which can
       // happen before the layout/styles have settled, leaving tiles rendered
       // for a sliver of the real area (grey map). Re-measure on the next
@@ -162,7 +157,6 @@ export default function CafeMap({
       ctxRef.current = {
         L,
         map,
-        tiles: null,
         markers: L.layerGroup().addTo(map),
         resize,
       };
@@ -175,17 +169,6 @@ export default function CafeMap({
       ctxRef.current = null;
     };
   }, []);
-
-  // Tile layer follows the light/dark theme.
-  useEffect(() => {
-    const ctx = ctxRef.current;
-    if (!ready || !ctx) return;
-    ctx.tiles?.remove();
-    ctx.tiles = ctx.L.tileLayer(TILES[theme], {
-      attribution: ATTRIBUTION,
-      maxZoom: 19,
-    }).addTo(ctx.map);
-  }, [ready, theme]);
 
   // (Re)draw one pin per located café, and frame them all.
   useEffect(() => {

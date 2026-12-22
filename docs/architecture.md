@@ -100,7 +100,7 @@ Two more Next.js server pieces here: **Route Handlers** (`api/verdict`,
 | **Auth** | Supabase magic-link sign-in; context tracks the session; UI hides when logged out. The *real* guard is Row-Level Security in the DB. | `login/page.tsx`, `AuthProvider`, `RequireAuth`, `supabase/schema.sql` |
 | **Writes** | Form → `createCafe`/`updateCafe`/`deleteCafe` → Supabase; then `revalidateCafes` clears the cached pages. | `AddCafeForm`, `cafes.ts`, `actions.ts` |
 | **Photos** | Client downscales to ~1600px JPEG → `uploadPhoto` to Storage; each photo can be tagged to an item (`photoTags`). | `upload.ts`, `AddCafeForm` |
-| **Map** | Leaflet + free OSM/Carto tiles (no key); cafés carry optional `lat`/`lng`; pins show the score. | `CafeMap`, `types.ts` |
+| **Map** | Leaflet + free OpenStreetMap tiles (no key); cafés carry optional `lat`/`lng`; pins show the score. | `CafeMap`, `types.ts` |
 | **Share carousel** | `buildSlides` → `/cafe/[slug]/card?i=N` renders each slide as a PNG with `@vercel/og` (Satori), embedded fonts + cup SVGs. Save downloads; Share sends to apps. | `shareSlides.ts`, `card/route.tsx`, `cupSvg.ts`, `ogFonts*.ts`, `ReviewContent` |
 | **AI verdict** | Client posts scores/items → server route adds the secret key → Gemini → text. | `api/verdict/route.ts`, `AddCafeForm` |
 

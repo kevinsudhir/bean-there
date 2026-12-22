@@ -166,6 +166,17 @@ body {
 }
 
 /*
+ * MAP TILES — OpenStreetMap has one light style, so each theme tints it to
+ * match the palette: warm and quiet in light, inverted to near-black in dark.
+ */
+.map-tiles {
+  filter: grayscale(0.45) sepia(0.3) contrast(0.82) brightness(1.05);
+}
+[data-theme="dark"] .map-tiles {
+  filter: invert(0.92) hue-rotate(180deg) grayscale(0.4) sepia(0.4) contrast(0.8) brightness(0.8);
+}
+
+/*
  * MAP PINS — the custom Leaflet divIcon markers: a small pill with a cup
  * glyph and the café's overall score. Amber when the café is Loved.
  */

@@ -282,7 +282,7 @@
         <tr><td><b>Auth</b></td><td>Supabase magic-link sign-in; context tracks the session; UI hides when logged out. The real guard is Row-Level Security in the DB.</td><td><span class="mono">login</span>, <span class="mono">AuthProvider</span>, <span class="mono">RequireAuth</span>, <span class="mono">schema.sql</span></td></tr>
         <tr><td><b>Writes</b></td><td>Form → create/update/delete → Supabase; then a server action revalidates the cached pages.</td><td><span class="mono">AddCafeForm</span>, <span class="mono">cafes.ts</span>, <span class="mono">actions.ts</span></td></tr>
         <tr><td><b>Photos</b></td><td>Client downscales to ~1600px JPEG → upload to Storage; each photo can be tagged to an item.</td><td><span class="mono">upload.ts</span>, <span class="mono">AddCafeForm</span></td></tr>
-        <tr><td><b>Map</b></td><td>Leaflet + free OSM/Carto tiles (no key); cafés carry optional lat/lng; pins show the score.</td><td><span class="mono">CafeMap</span>, <span class="mono">types.ts</span></td></tr>
+        <tr><td><b>Map</b></td><td>Leaflet + free OpenStreetMap tiles (no key); cafés carry optional lat/lng; pins show the score.</td><td><span class="mono">CafeMap</span>, <span class="mono">types.ts</span></td></tr>
         <tr><td><b>Share carousel</b></td><td>buildSlides → card route renders each slide as a PNG with @vercel/og (Satori), embedded fonts + cup SVGs.</td><td><span class="mono">shareSlides</span>, <span class="mono">card/route.tsx</span>, <span class="mono">ReviewContent</span></td></tr>
         <tr><td><b>AI verdict</b></td><td>Client posts scores/items → server route adds the secret key → Gemini → text.</td><td><span class="mono">api/verdict</span>, <span class="mono">AddCafeForm</span></td></tr>
       </table>
